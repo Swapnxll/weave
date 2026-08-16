@@ -55,7 +55,7 @@ export default function EditorPage() {
 
   const asBackendWorkflow = () => ({
     name: workflowName.trim() || "Untitled Workflow",
-    description: "Created in the NextFlow editor.",
+    description: "Created in the Weave editor.",
     nodes: nodes.map(({ id, position, data }) => ({
       id,
       type: data.backendType,
@@ -347,7 +347,6 @@ export default function EditorPage() {
               <Play size={15} fill="currentColor" />
               {running ? "Running..." : "Run workflow"}
             </button>
-            <div className="avatar small-avatar">S</div>
           </div>
         </header>
         {notice && (

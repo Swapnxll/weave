@@ -42,6 +42,7 @@ import {
   Zap,
 } from "lucide-react";
 import { workflowsApi } from "./api/workflows";
+import weaveBrand from "./assets/weave-brand.png";
 
 const initialNodes = [
   {
@@ -83,7 +84,9 @@ const initialNodes = [
       color: "#a78bfa",
       description: "Send the incoming text to an LLM and return the response.",
       backendType: "llm",
-      config: { prompt: "Answer this customer message: {{nodes.text.output.text}}" },
+      config: {
+        prompt: "Answer this customer message: {{nodes.text.output.text}}",
+      },
     },
   },
   {
@@ -109,25 +112,97 @@ const initialEdges = [
 ];
 
 const palette = [
-  { title: "Manual trigger", subtitle: "Trigger", icon: Webhook, color: "#f59e0b", backendType: "manual_trigger", config: {} },
-  { title: "Text", subtitle: "Input", icon: FileText, color: "#60a5fa", backendType: "text", config: { text: "{{input.message}}" } },
-  { title: "Run LLM", subtitle: "AI", icon: Sparkles, color: "#a78bfa", backendType: "llm", config: { prompt: "{{input.message}}" } },
-  { title: "Condition", subtitle: "Logic", icon: Code2, color: "#fb7185", backendType: "condition", config: { left: "{{input.message}}", operator: "contains", right: "" } },
-  { title: "HTTP Request", subtitle: "API", icon: Globe, color: "#38bdf8", backendType: "http_request", config: { method: "GET", url: "https://httpbin.org/get" } },
-  { title: "Weather Lookup", subtitle: "Tool", icon: CloudSun, color: "#fbbf24", backendType: "weather", config: { city: "{{input.city}}" } },
-  { title: "Send Email", subtitle: "Tool", icon: Mail, color: "#60a5fa", backendType: "email", config: { to: "{{input.email}}", subject: "Good weather update", body: "Good weather in {{current.location}}: {{current.description}}, {{current.temperature_c}}°C." } },
-  { title: "Transform", subtitle: "Logic", icon: Zap, color: "#22d3ee", backendType: "transform", config: { operation: "identity" } },
-  { title: "Response", subtitle: "Output", icon: Activity, color: "#34d399", backendType: "response", config: {} },
+  {
+    title: "Manual trigger",
+    subtitle: "Trigger",
+    icon: Webhook,
+    color: "#f59e0b",
+    backendType: "manual_trigger",
+    config: {},
+  },
+  {
+    title: "Text",
+    subtitle: "Input",
+    icon: FileText,
+    color: "#60a5fa",
+    backendType: "text",
+    config: { text: "{{input.message}}" },
+  },
+  {
+    title: "Run LLM",
+    subtitle: "AI",
+    icon: Sparkles,
+    color: "#a78bfa",
+    backendType: "llm",
+    config: { prompt: "{{input.message}}" },
+  },
+  {
+    title: "Condition",
+    subtitle: "Logic",
+    icon: Code2,
+    color: "#fb7185",
+    backendType: "condition",
+    config: { left: "{{input.message}}", operator: "contains", right: "" },
+  },
+  {
+    title: "HTTP Request",
+    subtitle: "API",
+    icon: Globe,
+    color: "#38bdf8",
+    backendType: "http_request",
+    config: { method: "GET", url: "https://httpbin.org/get" },
+  },
+  {
+    title: "Weather Lookup",
+    subtitle: "Tool",
+    icon: CloudSun,
+    color: "#fbbf24",
+    backendType: "weather",
+    config: { city: "{{input.city}}" },
+  },
+  {
+    title: "Send Email",
+    subtitle: "Tool",
+    icon: Mail,
+    color: "#60a5fa",
+    backendType: "email",
+    config: {
+      to: "{{input.email}}",
+      subject: "Good weather update",
+      body: "Good weather in {{current.location}}: {{current.description}}, {{current.temperature_c}}°C.",
+    },
+  },
+  {
+    title: "Transform",
+    subtitle: "Logic",
+    icon: Zap,
+    color: "#22d3ee",
+    backendType: "transform",
+    config: { operation: "identity" },
+  },
+  {
+    title: "Response",
+    subtitle: "Output",
+    icon: Activity,
+    color: "#34d399",
+    backendType: "response",
+    config: {},
+  },
 ];
 
-const nodeByType = Object.fromEntries(palette.map((item) => [item.backendType, item]));
+const nodeByType = Object.fromEntries(
+  palette.map((item) => [item.backendType, item]),
+);
 
 function canvasNodeFromWorkflow(node, index) {
   const item = nodeByType[node.type] || palette[0];
   return {
     id: node.id,
     type: "workflow",
-    position: node.position || { x: 100 + (index % 3) * 290, y: 120 + Math.floor(index / 3) * 190 },
+    position: node.position || {
+      x: 100 + (index % 3) * 290,
+      y: 120 + Math.floor(index / 3) * 190,
+    },
     data: {
       title: item.title,
       subtitle: item.subtitle,
@@ -162,31 +237,66 @@ function WorkflowNode({ data, selected }) {
 
       {data.backendType === "condition" ? (
         <>
-          <Handle type="source" id="true" position={Position.Right} className="node-handle" style={{ top: "36%" }} />
-          <Handle type="source" id="false" position={Position.Right} className="node-handle" style={{ top: "70%" }} />
+          <Handle
+            type="source"
+            id="true"
+            position={Position.Right}
+            className="node-handle"
+            style={{ top: "36%" }}
+          />
+          <Handle
+            type="source"
+            id="false"
+            position={Position.Right}
+            className="node-handle"
+            style={{ top: "70%" }}
+          />
         </>
-      ) : <Handle type="source" position={Position.Right} className="node-handle" />}
+      ) : (
+        <Handle
+          type="source"
+          position={Position.Right}
+          className="node-handle"
+        />
+      )}
     </div>
   );
 }
 
-function Sidebar({ collapsed, setCollapsed, onAddNode, searchTerm, setSearchTerm, onShowWorkflows, onShowExecutions }) {
+function Sidebar({
+  collapsed,
+  setCollapsed,
+  onAddNode,
+  searchTerm,
+  setSearchTerm,
+  onShowWorkflows,
+  onShowExecutions,
+}) {
   return (
     <aside className={`sidebar ${collapsed ? "collapsed" : ""}`}>
       <div className="brand-row">
         {!collapsed && (
           <div className="brand">
-            <div className="brand-mark">N</div>
-            <span>NextFlow</span>
+            <img className="brand-lockup" src={weaveBrand} alt="weave" />
           </div>
         )}
-        <button className="icon-button" onClick={() => setCollapsed(!collapsed)}>
-          {collapsed ? <PanelLeftOpen size={18} /> : <PanelLeftClose size={18} />}
+        <button
+          className="icon-button"
+          onClick={() => setCollapsed(!collapsed)}
+        >
+          {collapsed ? (
+            <PanelLeftOpen size={18} />
+          ) : (
+            <PanelLeftClose size={18} />
+          )}
         </button>
       </div>
 
       <nav className="main-nav">
-        <button className="nav-item active" onClick={() => onShowWorkflows(false)}>
+        <button
+          className="nav-item active"
+          onClick={() => onShowWorkflows(false)}
+        >
           <LayoutDashboard size={18} />
           {!collapsed && <span>Editor</span>}
         </button>
@@ -205,34 +315,42 @@ function Sidebar({ collapsed, setCollapsed, onAddNode, searchTerm, setSearchTerm
           <div className="section-label">BUILD</div>
           <div className="search-box">
             <Search size={15} />
-            <input placeholder="Search nodes..." value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} />
+            <input
+              placeholder="Search nodes..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+            />
           </div>
 
           <div className="node-palette">
-            {palette.filter((item) => item.title.toLowerCase().includes(searchTerm.toLowerCase())).map((item) => {
-              const Icon = item.icon;
-              return (
-                <button
-                  key={item.title}
-                  className="palette-item"
-                  onClick={() => onAddNode(item)}
-                >
-                  <div className="palette-icon" style={{ color: item.color }}>
-                    <Icon size={16} />
-                  </div>
-                  <div>
-                    <div className="palette-title">{item.title}</div>
-                    <div className="palette-subtitle">{item.subtitle}</div>
-                  </div>
-                  <Plus size={14} className="palette-plus" />
-                </button>
-              );
-            })}
+            {palette
+              .filter((item) =>
+                item.title.toLowerCase().includes(searchTerm.toLowerCase()),
+              )
+              .map((item) => {
+                const Icon = item.icon;
+                return (
+                  <button
+                    key={item.title}
+                    className="palette-item"
+                    onClick={() => onAddNode(item)}
+                  >
+                    <div className="palette-icon" style={{ color: item.color }}>
+                      <Icon size={16} />
+                    </div>
+                    <div>
+                      <div className="palette-title">{item.title}</div>
+                      <div className="palette-subtitle">{item.subtitle}</div>
+                    </div>
+                    <Plus size={14} className="palette-plus" />
+                  </button>
+                );
+              })}
           </div>
         </>
       )}
 
-      <div className="sidebar-bottom">
+      {/* <div className="sidebar-bottom">
         <div className="nav-item">
           <Settings2 size={18} />
           {!collapsed && <span>Settings</span>}
@@ -246,7 +364,7 @@ function Sidebar({ collapsed, setCollapsed, onAddNode, searchTerm, setSearchTerm
             </div>
           )}
         </div>
-      </div>
+      </div> */}
     </aside>
   );
 }
@@ -273,7 +391,9 @@ function Inspector({ node, onClose, onUpdate, onDelete }) {
           <div className="eyebrow">NODE SETTINGS</div>
           <h3>{node.data.title}</h3>
         </div>
-        <button className="icon-button" onClick={onClose}>×</button>
+        <button className="icon-button" onClick={onClose}>
+          ×
+        </button>
       </div>
 
       <div className="inspector-icon-row">
@@ -308,13 +428,23 @@ function Inspector({ node, onClose, onUpdate, onDelete }) {
         key={node.id}
         defaultValue={JSON.stringify(node.data.config || {}, null, 2)}
         onBlur={(e) => {
-          try { onUpdate(node.id, { config: JSON.parse(e.target.value) }); }
-          catch { e.currentTarget.setCustomValidity("Configuration must be valid JSON."); e.currentTarget.reportValidity(); }
+          try {
+            onUpdate(node.id, { config: JSON.parse(e.target.value) });
+          } catch {
+            e.currentTarget.setCustomValidity(
+              "Configuration must be valid JSON.",
+            );
+            e.currentTarget.reportValidity();
+          }
         }}
         onInput={(e) => e.currentTarget.setCustomValidity("")}
         spellCheck="false"
       />
-      <p className="config-help">Backend type: <code>{node.data.backendType}</code>. Use <code>{"{{input.message}}"}</code> and <code>{"{{nodes.nodeId.output}}"}</code> in values.</p>
+      <p className="config-help">
+        Backend type: <code>{node.data.backendType}</code>. Use{" "}
+        <code>{"{{input.message}}"}</code> and{" "}
+        <code>{"{{nodes.nodeId.output}}"}</code> in values.
+      </p>
 
       <button className="danger-button" onClick={() => onDelete(node.id)}>
         <Trash2 size={15} /> Delete node
@@ -335,7 +465,11 @@ function App() {
   const [workflowName, setWorkflowName] = useState("Customer Support AI");
   const [runs, setRuns] = useState([]);
   const [selectedRun, setSelectedRun] = useState(null);
-  const [runInput, setRunInput] = useState('{\n  "message": "Where is my order?"\n}');
+  const [runInput, setRunInput] = useState(
+    '{\n  "message": "Where is my order?"\n}',
+  );
+  const [runInputOpen, setRunInputOpen] = useState(false);
+  const [runInputError, setRunInputError] = useState("");
   const [notice, setNotice] = useState("");
   const [searchTerm, setSearchTerm] = useState("");
   const [workflowsOpen, setWorkflowsOpen] = useState(false);
@@ -349,11 +483,18 @@ function App() {
   const onConnect = useCallback(
     (params) => {
       setEdges((current) =>
-        addEdge({ ...params, animated: true, style: { stroke: "#8b5cf6", strokeWidth: 2 } }, current)
+        addEdge(
+          {
+            ...params,
+            animated: true,
+            style: { stroke: "#b58cff", strokeWidth: 2 },
+          },
+          current,
+        ),
       );
       setSaved(false);
     },
-    [setEdges]
+    [setEdges],
   );
 
   const addNode = (item) => {
@@ -383,24 +524,37 @@ function App() {
   const updateNode = (id, patch) => {
     setNodes((current) =>
       current.map((node) =>
-        node.id === id ? { ...node, data: { ...node.data, ...patch } } : node
-      )
+        node.id === id ? { ...node, data: { ...node.data, ...patch } } : node,
+      ),
     );
     setSaved(false);
   };
 
   const deleteNode = (id) => {
     setNodes((current) => current.filter((node) => node.id !== id));
-    setEdges((current) => current.filter((edge) => edge.source !== id && edge.target !== id));
+    setEdges((current) =>
+      current.filter((edge) => edge.source !== id && edge.target !== id),
+    );
     setSelectedId(null);
     setSaved(false);
   };
 
   const asBackendWorkflow = () => ({
     name: workflowName.trim() || "Untitled Workflow",
-    description: "Created in the NextFlow editor.",
-    nodes: nodes.map(({ id, position, data }) => ({ id, type: data.backendType, config: data.config || {}, position })),
-    edges: edges.map(({ id, source, target, sourceHandle, targetHandle }) => ({ id, source, target, source_handle: sourceHandle || null, target_handle: targetHandle || null })),
+    description: "Created in the Weave editor.",
+    nodes: nodes.map(({ id, position, data }) => ({
+      id,
+      type: data.backendType,
+      config: data.config || {},
+      position,
+    })),
+    edges: edges.map(({ id, source, target, sourceHandle, targetHandle }) => ({
+      id,
+      source,
+      target,
+      source_handle: sourceHandle || null,
+      target_handle: targetHandle || null,
+    })),
   });
 
   const saveWorkflow = async () => {
@@ -420,13 +574,19 @@ function App() {
 
   const loadRuns = async (id = workflowId) => {
     if (!id) return;
-    try { setRuns(await workflowsApi.runs(id)); }
-    catch (error) { setNotice(`Could not load history: ${error.message}`); }
+    try {
+      setRuns(await workflowsApi.runs(id));
+    } catch (error) {
+      setNotice(`Could not load history: ${error.message}`);
+    }
   };
 
   const loadWorkflows = async () => {
-    try { setWorkflows(await workflowsApi.list()); }
-    catch (error) { setNotice(`Could not load workflows: ${error.message}`); }
+    try {
+      setWorkflows(await workflowsApi.list());
+    } catch (error) {
+      setNotice(`Could not load workflows: ${error.message}`);
+    }
   };
 
   const openWorkflows = async (open = true) => {
@@ -435,23 +595,40 @@ function App() {
   };
 
   const openWorkflow = async (id) => {
-    if (!saved && !window.confirm("Discard unsaved changes and open another workflow?")) return;
+    if (
+      !saved &&
+      !window.confirm("Discard unsaved changes and open another workflow?")
+    )
+      return;
     try {
       const workflow = await workflowsApi.get(id);
       setWorkflowId(workflow.id);
       setWorkflowName(workflow.name);
       setNodes(workflow.nodes.map(canvasNodeFromWorkflow));
-      setEdges(workflow.edges.map((edge) => ({ ...edge, sourceHandle: edge.source_handle || null, targetHandle: edge.target_handle || null, animated: true })));
+      setEdges(
+        workflow.edges.map((edge) => ({
+          ...edge,
+          sourceHandle: edge.source_handle || null,
+          targetHandle: edge.target_handle || null,
+          animated: true,
+        })),
+      );
       setSelectedId(null);
       setSelectedRun(null);
       setSaved(true);
       setWorkflowsOpen(false);
       setNotice(`Workflow #${workflow.id} loaded.`);
-    } catch (error) { setNotice(`Could not open workflow: ${error.message}`); }
+    } catch (error) {
+      setNotice(`Could not open workflow: ${error.message}`);
+    }
   };
 
   const newWorkflow = () => {
-    if (!saved && !window.confirm("Discard unsaved changes and create a new workflow?")) return;
+    if (
+      !saved &&
+      !window.confirm("Discard unsaved changes and create a new workflow?")
+    )
+      return;
     setWorkflowId(null);
     setWorkflowName("Untitled Workflow");
     setNodes([]);
@@ -463,25 +640,35 @@ function App() {
   };
 
   const deleteWorkflow = async (id) => {
-    if (!window.confirm("Delete this workflow and all of its run history?")) return;
+    if (!window.confirm("Delete this workflow and all of its run history?"))
+      return;
     try {
       await workflowsApi.remove(id);
       if (workflowId === id) newWorkflow();
       await loadWorkflows();
       setNotice(`Workflow #${id} deleted.`);
-    } catch (error) { setNotice(`Could not delete workflow: ${error.message}`); }
+    } catch (error) {
+      setNotice(`Could not delete workflow: ${error.message}`);
+    }
   };
 
   const copyWorkflow = async () => {
     try {
-      await navigator.clipboard.writeText(JSON.stringify(asBackendWorkflow(), null, 2));
+      await navigator.clipboard.writeText(
+        JSON.stringify(asBackendWorkflow(), null, 2),
+      );
       setNotice("Workflow JSON copied to the clipboard.");
-    } catch { setNotice("Could not access the clipboard."); }
+    } catch {
+      setNotice("Could not access the clipboard.");
+    }
   };
 
   const selectRun = async (run) => {
-    try { setSelectedRun(await workflowsApi.runDetail(run.id)); }
-    catch (error) { setNotice(`Could not load run details: ${error.message}`); }
+    try {
+      setSelectedRun(await workflowsApi.runDetail(run.id));
+    } catch (error) {
+      setNotice(`Could not load run details: ${error.message}`);
+    }
   };
 
   const importWorkflow = async (event) => {
@@ -490,32 +677,50 @@ function App() {
     if (!file) return;
     try {
       const workflow = JSON.parse(await file.text());
-      if (!Array.isArray(workflow.nodes) || !Array.isArray(workflow.edges)) throw new Error("The file must contain nodes and edges arrays.");
+      if (!Array.isArray(workflow.nodes) || !Array.isArray(workflow.edges))
+        throw new Error("The file must contain nodes and edges arrays.");
       setWorkflowId(null);
       setWorkflowName(workflow.name || "Imported Workflow");
       setNodes(workflow.nodes.map(canvasNodeFromWorkflow));
-      setEdges(workflow.edges.map((edge) => ({ ...edge, sourceHandle: edge.source_handle || edge.sourceHandle || null, targetHandle: edge.target_handle || edge.targetHandle || null, animated: true })));
+      setEdges(
+        workflow.edges.map((edge) => ({
+          ...edge,
+          sourceHandle: edge.source_handle || edge.sourceHandle || null,
+          targetHandle: edge.target_handle || edge.targetHandle || null,
+          animated: true,
+        })),
+      );
       setSaved(false);
       setNotice("Workflow imported. Click Save to store it in the backend.");
-    } catch (error) { setNotice(`Import failed: ${error.message}`); }
+    } catch (error) {
+      setNotice(`Import failed: ${error.message}`);
+    }
   };
 
   const runWorkflow = async () => {
-    const entered = window.prompt("Workflow input (JSON)", runInput);
-    if (entered === null) return;
-    setRunInput(entered);
     let input;
-    try { input = JSON.parse(entered); }
-    catch { setNotice("Run input must be valid JSON."); return; }
+    try {
+      input = JSON.parse(runInput);
+    } catch {
+      setRunInputError("Use valid JSON before running this workflow.");
+      return;
+    }
+    setRunInputError("");
+    setRunInputOpen(false);
     setRunning(true);
     try {
       const id = saved && workflowId ? workflowId : await saveWorkflow();
       if (!id) return;
       const result = await workflowsApi.execute(id, input);
-      setNotice(`Run #${result.run_id} completed: ${JSON.stringify(result.output)}`);
+      setNotice(
+        `Run #${result.run_id} completed: ${JSON.stringify(result.output)}`,
+      );
       await loadRuns(id);
-    } catch (error) { setNotice(`Run failed: ${error.message}`); }
-    finally { setRunning(false); }
+    } catch (error) {
+      setNotice(`Run failed: ${error.message}`);
+    } finally {
+      setRunning(false);
+    }
   };
 
   return (
@@ -527,35 +732,70 @@ function App() {
         searchTerm={searchTerm}
         setSearchTerm={setSearchTerm}
         onShowWorkflows={openWorkflows}
-        onShowExecutions={() => { setHistoryOpen(true); loadRuns(); }}
+        onShowExecutions={() => {
+          setHistoryOpen(true);
+          loadRuns();
+        }}
       />
 
       <main className="workspace">
         <header className="topbar">
           <div className="breadcrumbs">
-            <button className="back-button" onClick={() => openWorkflows(true)} title="All workflows"><ArrowLeft size={17} /></button>
+            <button
+              className="back-button"
+              onClick={() => openWorkflows(true)}
+              title="All workflows"
+            >
+              <ArrowLeft size={17} />
+            </button>
             <span className="muted">Workflows</span>
             <span className="crumb-separator">/</span>
-            <input className="workflow-name" value={workflowName} onChange={(e) => { setWorkflowName(e.target.value); setSaved(false); }} aria-label="Workflow name" />
+            <input
+              className="workflow-name"
+              value={workflowName}
+              onChange={(e) => {
+                setWorkflowName(e.target.value);
+                setSaved(false);
+              }}
+              aria-label="Workflow name"
+            />
             <span className="status-dot" />
-            <span className="muted small">{saved ? "Saved" : "Unsaved changes"}</span>
+            <span className="muted small">
+              {saved ? "Saved" : "Unsaved changes"}
+            </span>
           </div>
 
           <div className="top-actions">
-            <button className="secondary-button" onClick={() => { setHistoryOpen(!historyOpen); loadRuns(); }}>
+            <button
+              className="secondary-button"
+              onClick={() => {
+                setHistoryOpen(!historyOpen);
+                loadRuns();
+              }}
+            >
               <History size={16} /> History
             </button>
             <button className="secondary-button" onClick={saveWorkflow}>
               <Save size={16} /> Save
             </button>
-            <button className="run-button" onClick={runWorkflow} disabled={running}>
+            <button
+              className="run-button"
+              onClick={() => {
+                setRunInputError("");
+                setRunInputOpen(true);
+              }}
+              disabled={running}
+            >
               <Play size={15} fill="currentColor" />
               {running ? "Running..." : "Run workflow"}
             </button>
-            <div className="avatar small-avatar">S</div>
           </div>
         </header>
-        {notice && <div className="notice" role="status">{notice}</div>}
+        {notice && (
+          <div className="notice" role="status">
+            {notice}
+          </div>
+        )}
 
         <div className="editor-layout">
           <section className="canvas">
@@ -565,10 +805,34 @@ function App() {
                 <span>Draft workflow</span>
               </div>
               <div className="canvas-tools">
-                <button className="tool-button" onClick={copyWorkflow} title="Copy workflow JSON"><Copy size={15} /></button>
-                <button className="tool-button" onClick={() => importInputRef.current?.click()} title="Import workflow JSON"><Upload size={15} /></button>
-                <button className="tool-button" onClick={newWorkflow} title="New workflow"><Plus size={15} /></button>
-                <input ref={importInputRef} className="visually-hidden" type="file" accept="application/json,.json" onChange={importWorkflow} />
+                <button
+                  className="tool-button"
+                  onClick={copyWorkflow}
+                  title="Copy workflow JSON"
+                >
+                  <Copy size={15} />
+                </button>
+                <button
+                  className="tool-button"
+                  onClick={() => importInputRef.current?.click()}
+                  title="Import workflow JSON"
+                >
+                  <Upload size={15} />
+                </button>
+                <button
+                  className="tool-button"
+                  onClick={newWorkflow}
+                  title="New workflow"
+                >
+                  <Plus size={15} />
+                </button>
+                <input
+                  ref={importInputRef}
+                  className="visually-hidden"
+                  type="file"
+                  accept="application/json,.json"
+                  onChange={importWorkflow}
+                />
               </div>
             </div>
 
@@ -578,24 +842,30 @@ function App() {
               nodeTypes={nodeTypes}
               onNodesChange={(changes) => {
                 onNodesChange(changes);
-                if (changes.some((c) => c.type === "position" && c.dragging)) setSaved(false);
+                if (changes.some((c) => c.type === "position" && c.dragging))
+                  setSaved(false);
               }}
-              onEdgesChange={onEdgesChange}
+              onEdgesChange={(changes) => {
+                onEdgesChange(changes);
+                if (changes.some((change) => change.type === "remove"))
+                  setSaved(false);
+              }}
               onConnect={onConnect}
               onNodeClick={(_, node) => setSelectedId(node.id)}
               onPaneClick={() => setSelectedId(null)}
+              deleteKeyCode={["Backspace", "Delete"]}
               fitView
               colorMode="dark"
               defaultEdgeOptions={{
                 animated: true,
-                style: { stroke: "#52525b", strokeWidth: 2 },
+                style: { stroke: "#675488", strokeWidth: 2 },
               }}
             >
-              <Background color="#202024" gap={28} size={1} />
+              <Background color="#3a2e51" gap={28} size={1} />
               <Controls />
               <MiniMap
-                nodeColor={(node) => node.data?.color || "#52525b"}
-                maskColor="rgba(0,0,0,0.75)"
+                nodeColor={(node) => node.data?.color || "#675488"}
+                maskColor="rgba(12,9,20,0.82)"
               />
             </ReactFlow>
 
@@ -603,6 +873,8 @@ function App() {
               <span>Drag nodes to arrange</span>
               <span>•</span>
               <span>Connect handles to create a workflow</span>
+              <span>•</span>
+              <span>Select a connection and press Delete to remove it</span>
             </div>
           </section>
 
@@ -622,62 +894,177 @@ function App() {
                   <div className="eyebrow">EXECUTIONS</div>
                   <h3>Run history</h3>
                 </div>
-                <button className="icon-button" onClick={() => setHistoryOpen(false)}>×</button>
+                <button
+                  className="icon-button"
+                  onClick={() => setHistoryOpen(false)}
+                >
+                  ×
+                </button>
               </div>
 
-              {!workflowId && <p className="muted small">Save the workflow to see its run history.</p>}
+              {!workflowId && (
+                <p className="muted small">
+                  Save the workflow to see its run history.
+                </p>
+              )}
               {runs.map((run) => (
-                <button className={`history-item ${selectedRun?.id === run.id ? "selected" : ""}`} key={run.id} onClick={() => selectRun(run)}>
-                  <div className={`run-status ${run.status === "COMPLETED" ? "success" : "failed"}`} />
+                <button
+                  className={`history-item ${selectedRun?.id === run.id ? "selected" : ""}`}
+                  key={run.id}
+                  onClick={() => selectRun(run)}
+                >
+                  <div
+                    className={`run-status ${run.status === "COMPLETED" ? "success" : "failed"}`}
+                  />
                   <div className="history-main">
                     <strong>Run #{run.id}</strong>
                     <span>{run.status}</span>
                   </div>
-                  <span className="history-time">{new Date(run.started_at).toLocaleString()}</span>
+                  <span className="history-time">
+                    {new Date(run.started_at).toLocaleString()}
+                  </span>
                 </button>
               ))}
               {selectedRun && (
                 <div className="run-detail">
                   <div className="field-label">RUN OUTPUT</div>
-                  <pre>{JSON.stringify(selectedRun.output || selectedRun.error || "No output was recorded.", null, 2)}</pre>
+                  <pre>
+                    {JSON.stringify(
+                      selectedRun.output ||
+                        selectedRun.error ||
+                        "No output was recorded.",
+                      null,
+                      2,
+                    )}
+                  </pre>
                 </div>
               )}
-              {false && [
-                ["Successful", "12.4s", "2 minutes ago", "success"],
-                ["Successful", "8.1s", "Yesterday", "success"],
-                ["Failed", "3.7s", "Yesterday", "failed"],
-                ["Successful", "11.2s", "Aug 13", "success"],
-              ].map(([name, duration, time, status], index) => (
-                <div className="history-item" key={index}>
-                  <div className={`run-status ${status}`} />
-                  <div className="history-main">
-                    <strong>Run #{String(104 - index).padStart(3, "0")}</strong>
-                    <span>{name} · {duration}</span>
+              {false &&
+                [
+                  ["Successful", "12.4s", "2 minutes ago", "success"],
+                  ["Successful", "8.1s", "Yesterday", "success"],
+                  ["Failed", "3.7s", "Yesterday", "failed"],
+                  ["Successful", "11.2s", "Aug 13", "success"],
+                ].map(([name, duration, time, status], index) => (
+                  <div className="history-item" key={index}>
+                    <div className={`run-status ${status}`} />
+                    <div className="history-main">
+                      <strong>
+                        Run #{String(104 - index).padStart(3, "0")}
+                      </strong>
+                      <span>
+                        {name} · {duration}
+                      </span>
+                    </div>
+                    <span className="history-time">{time}</span>
                   </div>
-                  <span className="history-time">{time}</span>
-                </div>
-              ))}
+                ))}
             </aside>
           )}
 
           {workflowsOpen && (
             <aside className="history-panel workflows-panel">
               <div className="inspector-header">
-                <div><div className="eyebrow">WORKFLOWS</div><h3>Saved workflows</h3></div>
-                <button className="icon-button" onClick={() => setWorkflowsOpen(false)}>×</button>
+                <div>
+                  <div className="eyebrow">WORKFLOWS</div>
+                  <h3>Saved workflows</h3>
+                </div>
+                <button
+                  className="icon-button"
+                  onClick={() => setWorkflowsOpen(false)}
+                >
+                  ×
+                </button>
               </div>
-              <button className="secondary-button full-width" onClick={newWorkflow}><Plus size={15} /> New workflow</button>
-              {workflows.length === 0 && <p className="muted small">No saved workflows yet.</p>}
+              <button
+                className="secondary-button full-width"
+                onClick={newWorkflow}
+              >
+                <Plus size={15} /> New workflow
+              </button>
+              {workflows.length === 0 && (
+                <p className="muted small">No saved workflows yet.</p>
+              )}
               {workflows.map((workflow) => (
                 <div className="workflow-list-item" key={workflow.id}>
                   <button onClick={() => openWorkflow(workflow.id)}>
                     <strong>{workflow.name}</strong>
                     <span>{workflow.description || "No description"}</span>
                   </button>
-                  <button className="icon-button" onClick={() => deleteWorkflow(workflow.id)} title="Delete workflow"><Trash2 size={14} /></button>
+                  <button
+                    className="icon-button"
+                    onClick={() => deleteWorkflow(workflow.id)}
+                    title="Delete workflow"
+                  >
+                    <Trash2 size={14} />
+                  </button>
                 </div>
               ))}
             </aside>
+          )}
+
+          {runInputOpen && (
+            <div
+              className="run-input-overlay"
+              role="presentation"
+              onMouseDown={() => setRunInputOpen(false)}
+            >
+              <section
+                className="run-input-dialog"
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="run-input-title"
+                onMouseDown={(event) => event.stopPropagation()}
+              >
+                <div className="run-input-header">
+                  <div>
+                    <div className="eyebrow">TEST RUN</div>
+                    <h3 id="run-input-title">Provide workflow input</h3>
+                  </div>
+                  <button
+                    className="icon-button"
+                    onClick={() => setRunInputOpen(false)}
+                    aria-label="Close input dialog"
+                  >
+                    ×
+                  </button>
+                </div>
+                <p className="run-input-copy">
+                  Enter the JSON payload this workflow should receive. Your last
+                  payload stays here for the next test run.
+                </p>
+                <label className="field-label" htmlFor="run-json">
+                  INPUT PAYLOAD
+                </label>
+                <textarea
+                  id="run-json"
+                  className="field textarea config-editor run-json"
+                  value={runInput}
+                  onChange={(event) => {
+                    setRunInput(event.target.value);
+                    setRunInputError("");
+                  }}
+                  spellCheck="false"
+                  autoFocus
+                />
+                {runInputError && (
+                  <p className="run-input-error" role="alert">
+                    {runInputError}
+                  </p>
+                )}
+                <div className="run-input-actions">
+                  <button
+                    className="secondary-button"
+                    onClick={() => setRunInputOpen(false)}
+                  >
+                    Cancel
+                  </button>
+                  <button className="run-button" onClick={runWorkflow}>
+                    <Play size={15} fill="currentColor" /> Run workflow
+                  </button>
+                </div>
+              </section>
+            </div>
           )}
         </div>
       </main>

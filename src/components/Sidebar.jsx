@@ -28,7 +28,7 @@ export default function Sidebar({
         {!collapsed && (
           <div className="brand">
             <div className="brand-mark">N</div>
-            <span>NextFlow</span>
+            <span>weave</span>
           </div>
         )}
         <button
